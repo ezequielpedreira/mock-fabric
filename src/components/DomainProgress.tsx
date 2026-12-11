@@ -2,6 +2,7 @@ import { type Domain } from "@/types/quiz";
 import type { Language } from "@/data/questions";
 import { Progress } from "@/components/ui/progress";
 import { getDomainLabel } from "@/lib/quiz-localization";
+import { getDomainProgress } from "@/lib/domain-progress";
 
 interface DomainProgressProps {
   domain: Domain;
@@ -11,7 +12,7 @@ interface DomainProgressProps {
 }
 
 export function DomainProgress({ domain, correct, total, language }: DomainProgressProps) {
-  const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+  const { hasAnswers, percent } = getDomainProgress(correct, total);
   const progressColors: Record<Domain, string> = {
     "manter-solucao": "bg-primary",
     "preparar-dados": "bg-success",
@@ -25,7 +26,7 @@ export function DomainProgress({ domain, correct, total, language }: DomainProgr
           {getDomainLabel(domain, language)}
         </span>
         <span className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap shrink-0 tabular-nums">
-          {total > 0 ? `${correct}/${total} (${percent}%)` : "—"}
+          {hasAnswers ? `${correct}/${total} (${percent}%)` : "—"}
         </span>
       </div>
       <Progress value={percent} className="h-2" indicatorClassName={progressColors[domain]} />

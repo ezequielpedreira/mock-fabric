@@ -7,6 +7,7 @@ import { DomainProgress } from "@/components/DomainProgress";
 import { useQuiz } from "@/contexts/QuizContext";
 import { type Domain, DOMAIN_LABELS } from "@/types/quiz";
 import { getDomainLabel } from "@/lib/quiz-localization";
+import { getDomainProgress } from "@/lib/domain-progress";
 
 import { HorizontalNav } from "@/components/landing/HorizontalNav";
 
@@ -130,28 +131,32 @@ const Index = () => {
                     </div>
                   </div>
                   <div className="mt-4 space-y-4 rounded-2xl border border-white/10 bg-white/5 p-5">
-                    {(Object.keys(DOMAIN_LABELS) as Domain[]).slice(0, 4).map((domain, index) => (
-                      <div key={domain} className="space-y-2">
-                        <div className="flex items-center justify-between gap-4 text-xs">
-                          <span className="truncate font-medium text-white/82">
-                            {getDomainLabel(domain, language)}
-                          </span>
-                          <span className="font-semibold text-white/62">
-                            {[72, 56, 84, 64][index]}%
-                          </span>
+                    {(Object.keys(DOMAIN_LABELS) as Domain[]).map((domain, index) => {
+                      const { correct, total } = userStats.domainStats[domain];
+                      const { hasAnswers, percent } = getDomainProgress(correct, total);
+                      return (
+                        <div key={domain} className="space-y-2">
+                          <div className="flex items-center justify-between gap-4 text-xs">
+                            <span className="truncate font-medium text-white/82">
+                              {getDomainLabel(domain, language)}
+                            </span>
+                            <span className="font-semibold text-white/62">
+                              {hasAnswers ? `${percent}%` : "—"}
+                            </span>
+                          </div>
+                          <div className="h-1.5 overflow-hidden rounded-full bg-white/12">
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${percent}%`,
+                                backgroundColor:
+                                  DOMAIN_CHART_COLORS[index % DOMAIN_CHART_COLORS.length],
+                              }}
+                            />
+                          </div>
                         </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-white/12">
-                          <div
-                            className="h-full rounded-full"
-                            style={{
-                              width: `${[72, 56, 84, 64][index]}%`,
-                              backgroundColor:
-                                DOMAIN_CHART_COLORS[index % DOMAIN_CHART_COLORS.length],
-                            }}
-                          />
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </div>

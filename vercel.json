@@ -1,4 +1,5 @@
 {
+  "installCommand": "npm ci",
   "git": {
     "deploymentEnabled": {
       "codex/production-sync-2026-12-11": false

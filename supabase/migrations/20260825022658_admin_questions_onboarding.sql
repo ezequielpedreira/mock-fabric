@@ -8,9 +8,7 @@ create table if not exists public.admin_users (
 alter table public.admin_users enable row level security;
 revoke all on table public.admin_users from anon, authenticated;
 
-insert into public.admin_users (user_id)
-values ('a422254d-7a44-4e0e-a1eb-afdc52931e64')
-on conflict (user_id) do nothing;
+-- Administrator membership is provisioned separately for each environment.
 
 create or replace function public.is_admin()
 returns boolean
@@ -31,6 +29,23 @@ grant execute on function public.is_admin() to authenticated;
 
 alter table public.profiles
   add column if not exists onboarding_completed_at timestamptz;
+
+-- The original questions table predated the recorded migration history.
+create table if not exists public.questions (
+  id bigserial primary key,
+  category text not null,
+  scenario jsonb not null default '{}',
+  question jsonb not null default '{}',
+  options jsonb not null default '[]',
+  correct_answer text not null,
+  explanation jsonb not null default '{}',
+  created_at timestamptz default now()
+);
+
+alter table public.questions enable row level security;
+revoke all on table public.questions from public, anon, authenticated;
+grant all on table public.questions to service_role;
+grant usage, select on sequence public.questions_id_seq to service_role;
 
 alter table public.questions
   add column if not exists is_active boolean not null default true,

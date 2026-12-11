@@ -52,7 +52,20 @@ export function toQuizQuestion(row: Tables<"questions">): Question | null {
     return [{ key: option.key, text: localizedRecord(option.text) }];
   });
 
-  if (options.length !== 4 || !options.some((option) => option.key === row.correct_answer)) {
+  const type = questionType(row.question_type);
+  const optionKeys = new Set(options.map(({ key }) => key));
+  const separator = type === "multiple-choice" ? "," : type === "ordering" ? ">" : null;
+  const answerKeys = (separator ? row.correct_answer.split(separator) : [row.correct_answer]).map(
+    (key) => key.trim(),
+  );
+  if (
+    options.length !== 4 ||
+    optionKeys.size !== options.length ||
+    answerKeys.some((key) => !optionKeys.has(key)) ||
+    new Set(answerKeys).size !== answerKeys.length ||
+    (type === "multiple-choice" && answerKeys.length < 2) ||
+    (type === "ordering" && answerKeys.length !== options.length)
+  ) {
     return null;
   }
 
@@ -68,12 +81,12 @@ export function toQuizQuestion(row: Tables<"questions">): Question | null {
         ? "DP-700"
         : "DP-600",
     category: row.category,
-    questionType: questionType(row.question_type),
+    questionType: type,
     caseStudy: caseStudyRecord(row.case_study),
     scenario: localizedRecord(row.scenario),
     question: localizedRecord(row.question),
     options,
-    correctAnswer: row.correct_answer,
+    correctAnswer: answerKeys.join(separator ?? ""),
     explanation: localizedRecord(row.explanation),
     documentationUrl: row.documentation_url ?? undefined,
   };
