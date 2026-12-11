@@ -4,7 +4,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5";
+    PostgrestVersion: "14.17";
   };
   public: {
     Tables: {
@@ -25,6 +25,7 @@ export type Database = {
       };
       feedback: {
         Row: {
+          category: string;
           comment: string | null;
           created_at: string;
           id: string;
@@ -33,6 +34,7 @@ export type Database = {
           user_id: string | null;
         };
         Insert: {
+          category?: string;
           comment?: string | null;
           created_at?: string;
           id?: string;
@@ -41,6 +43,7 @@ export type Database = {
           user_id?: string | null;
         };
         Update: {
+          category?: string;
           comment?: string | null;
           created_at?: string;
           id?: string;
@@ -82,81 +85,167 @@ export type Database = {
       };
       questions: {
         Row: {
+          case_study: Json | null;
           category: string;
           correct_answer: string;
           created_at: string | null;
           created_by: string | null;
+          documentation_url: string | null;
           explanation: Json;
           id: number;
           is_active: boolean;
           options: Json;
+          origin_id: number | null;
           question: Json;
+          question_origin: string;
+          question_type: string;
           scenario: Json;
           updated_at: string;
         };
         Insert: {
+          case_study?: Json | null;
           category: string;
           correct_answer: string;
           created_at?: string | null;
           created_by?: string | null;
+          documentation_url?: string | null;
           explanation?: Json;
           id?: number;
           is_active?: boolean;
           options?: Json;
+          origin_id?: number | null;
           question?: Json;
+          question_origin?: string;
+          question_type?: string;
           scenario?: Json;
           updated_at?: string;
         };
         Update: {
+          case_study?: Json | null;
           category?: string;
           correct_answer?: string;
           created_at?: string | null;
           created_by?: string | null;
+          documentation_url?: string | null;
           explanation?: Json;
           id?: number;
           is_active?: boolean;
           options?: Json;
+          origin_id?: number | null;
           question?: Json;
+          question_origin?: string;
+          question_type?: string;
           scenario?: Json;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      quiz_attempts: {
+        Row: {
+          answered_questions: number;
+          category: string | null;
+          completed_at: string | null;
+          correct_answers: number;
+          id: string;
+          language: string;
+          mode: string;
+          score: number | null;
+          started_at: string;
+          status: string;
+          total_questions: number;
+          user_id: string;
+        };
+        Insert: {
+          answered_questions?: number;
+          category?: string | null;
+          completed_at?: string | null;
+          correct_answers?: number;
+          id?: string;
+          language?: string;
+          mode: string;
+          score?: number | null;
+          started_at?: string;
+          status?: string;
+          total_questions: number;
+          user_id: string;
+        };
+        Update: {
+          answered_questions?: number;
+          category?: string | null;
+          completed_at?: string | null;
+          correct_answers?: number;
+          id?: string;
+          language?: string;
+          mode?: string;
+          score?: number | null;
+          started_at?: string;
+          status?: string;
+          total_questions?: number;
+          user_id?: string;
         };
         Relationships: [];
       };
       user_answers: {
         Row: {
           answered_at: string;
+          attempt_id: string | null;
           category: string;
+          correct_answer: string | null;
           id: string;
           is_correct: boolean;
+          language: string;
           mode: string;
           question_id: number;
+          question_position: number | null;
+          question_snapshot: Json;
+          question_source: string;
           selected_answer: string;
           time_spent: number;
           user_id: string;
         };
         Insert: {
           answered_at?: string;
+          attempt_id?: string | null;
           category: string;
+          correct_answer?: string | null;
           id?: string;
           is_correct: boolean;
+          language?: string;
           mode?: string;
           question_id: number;
+          question_position?: number | null;
+          question_snapshot?: Json;
+          question_source?: string;
           selected_answer: string;
           time_spent?: number;
           user_id: string;
         };
         Update: {
           answered_at?: string;
+          attempt_id?: string | null;
           category?: string;
+          correct_answer?: string | null;
           id?: string;
           is_correct?: boolean;
+          language?: string;
           mode?: string;
           question_id?: number;
+          question_position?: number | null;
+          question_snapshot?: Json;
+          question_source?: string;
           selected_answer?: string;
           time_spent?: number;
           user_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "user_answers_attempt_id_fkey";
+            columns: ["attempt_id"];
+            isOneToOne: false;
+            referencedRelation: "quiz_attempts";
+            referencedColumns: ["id"];
+          },
+        ];
       };
     };
     Views: {
@@ -185,12 +274,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }
@@ -210,13 +299,12 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }
@@ -235,13 +323,12 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }
@@ -260,13 +347,12 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }
@@ -277,13 +363,12 @@ export type Enums<
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }

@@ -9,18 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedRouteImport } from './routes/_authed'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthedIndexRouteImport } from './routes/_authed.index'
-import { Route as AuthedTrainingRouteImport } from './routes/_authed.training'
-import { Route as AuthedLabRouteImport } from './routes/_authed.lab'
-import { Route as AuthedExamRouteImport } from './routes/_authed.exam'
 import { Route as AuthedAdminRouteImport } from './routes/_authed.admin'
+import { Route as AuthedExamRouteImport } from './routes/_authed.exam'
+import { Route as AuthedLabRouteImport } from './routes/_authed.lab'
+import { Route as AuthedStudyPlanRouteImport } from './routes/_authed.study-plan'
+import { Route as AuthedTrainingRouteImport } from './routes/_authed.training'
 
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
+const AuthedRoute = AuthedRouteImport.update({
+  id: '/_authed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -28,8 +28,9 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthedRoute = AuthedRouteImport.update({
-  id: '/_authed',
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthedIndexRoute = AuthedIndexRouteImport.update({
@@ -37,14 +38,9 @@ const AuthedIndexRoute = AuthedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthedRoute,
 } as any)
-const AuthedTrainingRoute = AuthedTrainingRouteImport.update({
-  id: '/training',
-  path: '/training',
-  getParentRoute: () => AuthedRoute,
-} as any)
-const AuthedLabRoute = AuthedLabRouteImport.update({
-  id: '/lab',
-  path: '/lab',
+const AuthedAdminRoute = AuthedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedExamRoute = AuthedExamRouteImport.update({
@@ -52,9 +48,19 @@ const AuthedExamRoute = AuthedExamRouteImport.update({
   path: '/exam',
   getParentRoute: () => AuthedRoute,
 } as any)
-const AuthedAdminRoute = AuthedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const AuthedLabRoute = AuthedLabRouteImport.update({
+  id: '/lab',
+  path: '/lab',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedStudyPlanRoute = AuthedStudyPlanRouteImport.update({
+  id: '/study-plan',
+  path: '/study-plan',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedTrainingRoute = AuthedTrainingRouteImport.update({
+  id: '/training',
+  path: '/training',
   getParentRoute: () => AuthedRoute,
 } as any)
 
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthedAdminRoute
   '/exam': typeof AuthedExamRoute
   '/lab': typeof AuthedLabRoute
+  '/study-plan': typeof AuthedStudyPlanRoute
   '/training': typeof AuthedTrainingRoute
 }
 export interface FileRoutesByTo {
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthedAdminRoute
   '/exam': typeof AuthedExamRoute
   '/lab': typeof AuthedLabRoute
+  '/study-plan': typeof AuthedStudyPlanRoute
   '/training': typeof AuthedTrainingRoute
   '/': typeof AuthedIndexRoute
 }
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/_authed/admin': typeof AuthedAdminRoute
   '/_authed/exam': typeof AuthedExamRoute
   '/_authed/lab': typeof AuthedLabRoute
+  '/_authed/study-plan': typeof AuthedStudyPlanRoute
   '/_authed/training': typeof AuthedTrainingRoute
   '/_authed/': typeof AuthedIndexRoute
 }
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/exam'
     | '/lab'
+    | '/study-plan'
     | '/training'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -104,6 +114,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/exam'
     | '/lab'
+    | '/study-plan'
     | '/training'
     | '/'
   id:
@@ -114,6 +125,7 @@ export interface FileRouteTypes {
     | '/_authed/admin'
     | '/_authed/exam'
     | '/_authed/lab'
+    | '/_authed/study-plan'
     | '/_authed/training'
     | '/_authed/'
   fileRoutesById: FileRoutesById
@@ -126,11 +138,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
+    '/_authed': {
+      id: '/_authed'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -140,11 +152,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authed': {
-      id: '/_authed'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthedRouteImport
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authed/': {
@@ -154,18 +166,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/training': {
-      id: '/_authed/training'
-      path: '/training'
-      fullPath: '/training'
-      preLoaderRoute: typeof AuthedTrainingRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    '/_authed/lab': {
-      id: '/_authed/lab'
-      path: '/lab'
-      fullPath: '/lab'
-      preLoaderRoute: typeof AuthedLabRouteImport
+    '/_authed/admin': {
+      id: '/_authed/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthedAdminRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/exam': {
@@ -175,11 +180,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedExamRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/admin': {
-      id: '/_authed/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthedAdminRouteImport
+    '/_authed/lab': {
+      id: '/_authed/lab'
+      path: '/lab'
+      fullPath: '/lab'
+      preLoaderRoute: typeof AuthedLabRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/study-plan': {
+      id: '/_authed/study-plan'
+      path: '/study-plan'
+      fullPath: '/study-plan'
+      preLoaderRoute: typeof AuthedStudyPlanRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/training': {
+      id: '/_authed/training'
+      path: '/training'
+      fullPath: '/training'
+      preLoaderRoute: typeof AuthedTrainingRouteImport
       parentRoute: typeof AuthedRoute
     }
   }
@@ -189,6 +208,7 @@ interface AuthedRouteChildren {
   AuthedAdminRoute: typeof AuthedAdminRoute
   AuthedExamRoute: typeof AuthedExamRoute
   AuthedLabRoute: typeof AuthedLabRoute
+  AuthedStudyPlanRoute: typeof AuthedStudyPlanRoute
   AuthedTrainingRoute: typeof AuthedTrainingRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
 }
@@ -197,6 +217,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAdminRoute: AuthedAdminRoute,
   AuthedExamRoute: AuthedExamRoute,
   AuthedLabRoute: AuthedLabRoute,
+  AuthedStudyPlanRoute: AuthedStudyPlanRoute,
   AuthedTrainingRoute: AuthedTrainingRoute,
   AuthedIndexRoute: AuthedIndexRoute,
 }
@@ -212,13 +233,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

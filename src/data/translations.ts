@@ -1,42 +1,105 @@
 import type { Language } from "./questions";
 
 type TranslationKeys =
-  | "appTitle" | "progress" | "performance" | "overallScore" | "avgTime" | "accuracyByCategory"
-  | "previous" | "next" | "checkAnswer" | "scenario" | "question" | "of"
-  | "correct" | "incorrect" | "explanation" | "weakTopics" | "weakTopicsDesc"
-  | "completed" | "notAnswered" | "answered" | "questionsLabel" | "seconds"
-  | "lowPerformance" | "difficulty" | "resetQuiz"
+  | "appTitle"
+  | "progress"
+  | "performance"
+  | "overallScore"
+  | "avgTime"
+  | "accuracyByCategory"
+  | "previous"
+  | "next"
+  | "checkAnswer"
+  | "scenario"
+  | "question"
+  | "of"
+  | "correct"
+  | "incorrect"
+  | "explanation"
+  | "weakTopics"
+  | "weakTopicsDesc"
+  | "completed"
+  | "notAnswered"
+  | "answered"
+  | "questionsLabel"
+  | "seconds"
+  | "lowPerformance"
+  | "difficulty"
+  | "resetQuiz"
   // Navigation
-  | "navHome" | "navAbout" | "navTraining" | "navExam" | "navLab" | "labDescription"
+  | "navHome"
+  | "navAbout"
+  | "navTraining"
+  | "navExam"
+  | "navLab"
+  | "labDescription"
   // Hero
-  | "heroSubtitle" | "heroDescription" | "trainingMode" | "examMode"
+  | "heroSubtitle"
+  | "heroDescription"
+  | "trainingMode"
+  | "examMode"
   // Stats
-  | "quizzesTaken" | "avgCorrect" | "bestGrade" | "questionsAnswered" | "correctOnes"
+  | "quizzesTaken"
+  | "avgCorrect"
+  | "bestGrade"
+  | "questionsAnswered"
+  | "correctOnes"
   // Domain progress
-  | "domainProgress" | "noQuizYet"
+  | "domainProgress"
+  | "noQuizYet"
   // Quick actions
-  | "trainingDesc" | "examDesc" | "examTimeDesc"
+  | "trainingDesc"
+  | "examDesc"
+  | "examTimeDesc"
   // About exam
-  | "aboutExam" | "examDuration" | "minScore" | "availableQuestions"
+  | "aboutExam"
+  | "examDuration"
+  | "minScore"
+  | "availableQuestions"
   // Certification section
-  | "certTitle" | "certSummary"
-  | "guideIdentity" | "guideIdentityDesc"
-  | "guideAccount" | "guideAccountDesc"
-  | "guideCancellation" | "guideCancellationDesc"
-  | "guideRetake" | "guideRetakeDesc"
-  | "officialLinks" | "officialLinksDesc" | "examPage" | "scheduleVia" | "onlineExamGuide"
+  | "certTitle"
+  | "certSummary"
+  | "guideIdentity"
+  | "guideIdentityDesc"
+  | "guideAccount"
+  | "guideAccountDesc"
+  | "guideCancellation"
+  | "guideCancellationDesc"
+  | "guideRetake"
+  | "guideRetakeDesc"
+  | "officialLinks"
+  | "officialLinksDesc"
+  | "examPage"
+  | "scheduleVia"
+  | "onlineExamGuide"
   // CTA
   | "startSimulator"
   // New
-  | "signOut" | "importantInfo" | "audienceProfile" | "audienceProfileText"
-  | "skillsTitle" | "skillsSubtitle"
-  | "skillMaintain" | "skillMaintainPct" | "skillMaintainDesc"
-  | "skillPrepare" | "skillPreparePct" | "skillPrepareDesc"
-  | "skillSemantic" | "skillSemanticPct" | "skillSemanticDesc"
-  | "examFormat" | "examFormatDesc" | "passingScore" | "passingScoreDesc"
-  | "examLanguages" | "examLanguagesDesc"
+  | "signOut"
+  | "importantInfo"
+  | "audienceProfile"
+  | "audienceProfileText"
+  | "skillsTitle"
+  | "skillsSubtitle"
+  | "skillMaintain"
+  | "skillMaintainPct"
+  | "skillMaintainDesc"
+  | "skillPrepare"
+  | "skillPreparePct"
+  | "skillPrepareDesc"
+  | "skillSemantic"
+  | "skillSemanticPct"
+  | "skillSemanticDesc"
+  | "examFormat"
+  | "examFormatDesc"
+  | "passingScore"
+  | "passingScoreDesc"
+  | "examLanguages"
+  | "examLanguagesDesc"
   // Playlists
-  | "recommendedPlaylists" | "englishContent" | "portugueseContent";
+  | "recommendedPlaylists"
+  | "englishContent"
+  | "portugueseContent";
 
 export const translations: Record<Language, Record<TranslationKeys, string>> = {
   "pt-br": {
@@ -71,10 +134,12 @@ export const translations: Record<Language, Record<TranslationKeys, string>> = {
     navTraining: "Modo Treino",
     navExam: "Modo Prova",
     navLab: "Laboratório",
-    labDescription: "Trilhas de aprendizado oficiais da Microsoft para o exame DP-600. Complete os módulos para dominar o Microsoft Fabric.",
+    labDescription:
+      "Trilhas, laboratórios e recursos oficiais da Microsoft para as certificações DP-600 e DP-700.",
     // Hero
-    heroSubtitle: "Microsoft Fabric Analytics Engineer",
-    heroDescription: "Prepare-se para a certificação Microsoft DP-600 com questões práticas, modos de treino e prova, e acompanhamento detalhado do seu progresso.",
+    heroSubtitle: "Microsoft Fabric Analytics & Data Engineering",
+    heroDescription:
+      "Prepare-se para as certificações Microsoft DP-600 e DP-700 com bancos de questões separados, modos de treino e prova e acompanhamento do progresso.",
     trainingMode: "Modo Treino",
     examMode: "Modo Prova",
     // Stats
@@ -91,17 +156,19 @@ export const translations: Record<Language, Record<TranslationKeys, string>> = {
     examDesc: "Modo Prova",
     examTimeDesc: "Simule o exame real com tempo limitado de 60 minutos",
     // About exam
-    aboutExam: "Sobre o Exame DP-600",
+    aboutExam: "Sobre os Exames DP-600 e DP-700",
     examDuration: "Duração: 120 minutos",
     minScore: "Nota mínima: 700 pontos",
     availableQuestions: "questões disponíveis",
     // Certification
     certTitle: "Sobre a Certificação",
-    certSummary: "A certificação DP-600 valida suas habilidades em implementar soluções de análise usando Microsoft Fabric, incluindo Engenharia de Dados, Modelagem e Governança.",
+    certSummary:
+      "A DP-600 é voltada a soluções analíticas e modelos semânticos; a DP-700 valida engenharia de dados, ingestão, orquestração, monitoramento e otimização no Microsoft Fabric.",
     guideIdentity: "Identidade",
     guideIdentityDesc: "Seu nome na Microsoft deve ser idêntico ao do documento (RG/CNH).",
     guideAccount: "Conta",
-    guideAccountDesc: "Agende sempre com uma conta pessoal (@outlook/@hotmail) para manter seus selos.",
+    guideAccountDesc:
+      "Agende sempre com uma conta pessoal (@outlook/@hotmail) para manter seus selos.",
     guideCancellation: "Cancelamento",
     guideCancellationDesc: "Reagende com pelo menos 24h de antecedência para evitar taxas.",
     guideRetake: "Retomada",
@@ -115,24 +182,31 @@ export const translations: Record<Language, Record<TranslationKeys, string>> = {
     signOut: "Sair",
     importantInfo: "Informações Importantes",
     audienceProfile: "Perfil do Candidato",
-    audienceProfileText: "Como candidato a esta certificação, você deve ter expertise em projetar, criar e gerenciar ativos analíticos como modelos semânticos, warehouses e lakehouses. Suas responsabilidades incluem preparar e enriquecer dados, proteger e manter ativos de análise, e implementar e gerenciar modelos semânticos. Você deve dominar SQL, KQL e DAX.",
+    audienceProfileText:
+      "Como candidato a esta certificação, você deve ter expertise em projetar, criar e gerenciar ativos analíticos como modelos semânticos, warehouses e lakehouses. Suas responsabilidades incluem preparar e enriquecer dados, proteger e manter ativos de análise, e implementar e gerenciar modelos semânticos. Você deve dominar SQL, KQL e DAX.",
     skillsTitle: "Habilidades Avaliadas",
-    skillsSubtitle: "Distribuição oficial dos tópicos cobrados no exame DP-600 (atualizado em abril de 2026).",
+    skillsSubtitle:
+      "Distribuição oficial dos tópicos cobrados no exame DP-600 (atualizado em abril de 2026).",
     skillMaintain: "Manter uma solução de análise de dados",
     skillMaintainPct: "25–30%",
-    skillMaintainDesc: "Implementar segurança e governança (controles de acesso em workspace, item, linha, coluna, objeto e arquivo; rótulos de sensibilidade) e manter o ciclo de vida (controle de versão, projetos .pbip, deployment pipelines, análise de impacto, endpoint XMLA).",
+    skillMaintainDesc:
+      "Implementar segurança e governança (controles de acesso em workspace, item, linha, coluna, objeto e arquivo; rótulos de sensibilidade) e manter o ciclo de vida (controle de versão, projetos .pbip, deployment pipelines, análise de impacto, endpoint XMLA).",
     skillPrepare: "Preparar dados",
     skillPreparePct: "45–50%",
-    skillPrepareDesc: "Obter dados (conexões, OneLake catalog, Real-Time hub), transformar (views, funções, stored procedures, star schema, denormalização, agregação, joins, limpeza) e consultar/analisar com SQL, KQL e DAX em lakehouse, warehouse e KQL database.",
+    skillPrepareDesc:
+      "Obter dados (conexões, OneLake catalog, Real-Time hub), transformar (views, funções, stored procedures, star schema, denormalização, agregação, joins, limpeza) e consultar/analisar com SQL, KQL e DAX em lakehouse, warehouse e KQL database.",
     skillSemantic: "Implementar e gerenciar modelos semânticos",
     skillSemanticPct: "25–30%",
-    skillSemanticDesc: "Projetar e construir modelos semânticos (storage modes, relacionamentos, hierarquias, medidas DAX, RLS/OLS) e otimizar performance (DirectQuery, modo de importação, agregações, Performance Analyzer, DAX Studio, Tabular Editor).",
+    skillSemanticDesc:
+      "Projetar e construir modelos semânticos (storage modes, relacionamentos, hierarquias, medidas DAX, RLS/OLS) e otimizar performance (DirectQuery, modo de importação, agregações, Performance Analyzer, DAX Studio, Tabular Editor).",
     examFormat: "Formato do Exame",
-    examFormatDesc: "40–60 questões — múltipla escolha, cenários de caso, drag-and-drop e estudos de caso interativos.",
+    examFormatDesc:
+      "40–60 questões — múltipla escolha, cenários de caso, drag-and-drop e estudos de caso interativos.",
     passingScore: "Nota de Aprovação",
     passingScoreDesc: "700 de 1000 pontos. Resultado entregue imediatamente após o término.",
     examLanguages: "Idiomas Disponíveis",
-    examLanguagesDesc: "Inglês, Espanhol, Japonês, Coreano, Chinês simplificado, Alemão, Francês e Português (Brasil).",
+    examLanguagesDesc:
+      "Inglês, Espanhol, Japonês, Coreano, Chinês simplificado, Alemão, Francês e Português (Brasil).",
     recommendedPlaylists: "Playlists Indicadas",
     englishContent: "Conteúdo em Inglês",
     portugueseContent: "Conteúdo em Português",
@@ -168,9 +242,11 @@ export const translations: Record<Language, Record<TranslationKeys, string>> = {
     navTraining: "Training Mode",
     navExam: "Exam Mode",
     navLab: "Lab",
-    labDescription: "Official Microsoft learning paths for the DP-600 exam. Complete the modules to master Microsoft Fabric.",
-    heroSubtitle: "Microsoft Fabric Analytics Engineer",
-    heroDescription: "Prepare for the Microsoft DP-600 certification with practical questions, training and exam modes, and detailed progress tracking.",
+    labDescription:
+      "Official Microsoft learning paths, labs, and resources for the DP-600 and DP-700 certifications.",
+    heroSubtitle: "Microsoft Fabric Analytics & Data Engineering",
+    heroDescription:
+      "Prepare for Microsoft DP-600 and DP-700 with separate question banks, training and exam modes, and detailed progress tracking.",
     trainingMode: "Training Mode",
     examMode: "Exam Mode",
     quizzesTaken: "Quizzes Taken",
@@ -183,16 +259,18 @@ export const translations: Record<Language, Record<TranslationKeys, string>> = {
     trainingDesc: "Practice with immediate feedback and detailed explanations",
     examDesc: "Exam Mode",
     examTimeDesc: "Simulate the real exam with a 60-minute time limit",
-    aboutExam: "About the DP-600 Exam",
+    aboutExam: "About the DP-600 and DP-700 Exams",
     examDuration: "Duration: 120 minutes",
     minScore: "Minimum score: 700 points",
     availableQuestions: "available questions",
     certTitle: "About the Certification",
-    certSummary: "The DP-600 certification validates your skills in implementing analytics solutions using Microsoft Fabric, including Data Engineering, Modeling, and Governance.",
+    certSummary:
+      "DP-600 focuses on analytics solutions and semantic models; DP-700 validates data engineering, ingestion, orchestration, monitoring, and optimization in Microsoft Fabric.",
     guideIdentity: "Identity",
     guideIdentityDesc: "Your Microsoft name must match your official ID document exactly.",
     guideAccount: "Account",
-    guideAccountDesc: "Always schedule with a personal account (@outlook/@hotmail) to keep your badges.",
+    guideAccountDesc:
+      "Always schedule with a personal account (@outlook/@hotmail) to keep your badges.",
     guideCancellation: "Cancellation",
     guideCancellationDesc: "Reschedule at least 24 hours in advance to avoid fees.",
     guideRetake: "Retake",
@@ -206,24 +284,30 @@ export const translations: Record<Language, Record<TranslationKeys, string>> = {
     signOut: "Sign out",
     importantInfo: "Important Information",
     audienceProfile: "Candidate Profile",
-    audienceProfileText: "As a candidate, you should have expertise in designing, creating and managing analytical assets such as semantic models, warehouses and lakehouses. Responsibilities include preparing data, securing analytics assets, and managing semantic models. SQL, KQL and DAX proficiency is expected.",
+    audienceProfileText:
+      "As a candidate, you should have expertise in designing, creating and managing analytical assets such as semantic models, warehouses and lakehouses. Responsibilities include preparing data, securing analytics assets, and managing semantic models. SQL, KQL and DAX proficiency is expected.",
     skillsTitle: "Skills Measured",
     skillsSubtitle: "Official topic distribution for the DP-600 exam (updated April 2026).",
     skillMaintain: "Maintain a data analytics solution",
     skillMaintainPct: "25–30%",
-    skillMaintainDesc: "Implement security and governance (workspace, item, row, column, object and file-level access controls; sensitivity labels) and maintain the lifecycle (version control, .pbip projects, deployment pipelines, impact analysis, XMLA endpoint).",
+    skillMaintainDesc:
+      "Implement security and governance (workspace, item, row, column, object and file-level access controls; sensitivity labels) and maintain the lifecycle (version control, .pbip projects, deployment pipelines, impact analysis, XMLA endpoint).",
     skillPrepare: "Prepare data",
     skillPreparePct: "45–50%",
-    skillPrepareDesc: "Get data (connections, OneLake catalog, Real-Time hub), transform (views, functions, stored procedures, star schema, denormalization, joins, cleansing) and query with SQL, KQL and DAX across lakehouse, warehouse and KQL database.",
+    skillPrepareDesc:
+      "Get data (connections, OneLake catalog, Real-Time hub), transform (views, functions, stored procedures, star schema, denormalization, joins, cleansing) and query with SQL, KQL and DAX across lakehouse, warehouse and KQL database.",
     skillSemantic: "Implement and manage semantic models",
     skillSemanticPct: "25–30%",
-    skillSemanticDesc: "Design and build semantic models (storage modes, relationships, hierarchies, DAX measures, RLS/OLS) and optimize performance (DirectQuery, import, aggregations, Performance Analyzer, DAX Studio, Tabular Editor).",
+    skillSemanticDesc:
+      "Design and build semantic models (storage modes, relationships, hierarchies, DAX measures, RLS/OLS) and optimize performance (DirectQuery, import, aggregations, Performance Analyzer, DAX Studio, Tabular Editor).",
     examFormat: "Exam Format",
-    examFormatDesc: "40–60 questions — multiple choice, case scenarios, drag-and-drop and interactive case studies.",
+    examFormatDesc:
+      "40–60 questions — multiple choice, case scenarios, drag-and-drop and interactive case studies.",
     passingScore: "Passing Score",
     passingScoreDesc: "700 out of 1000. Results delivered immediately after completion.",
     examLanguages: "Available Languages",
-    examLanguagesDesc: "English, Spanish, Japanese, Korean, Simplified Chinese, German, French and Portuguese (Brazil).",
+    examLanguagesDesc:
+      "English, Spanish, Japanese, Korean, Simplified Chinese, German, French and Portuguese (Brazil).",
     recommendedPlaylists: "Recommended Playlists",
     englishContent: "English Content",
     portugueseContent: "Portuguese Content",
@@ -259,9 +343,11 @@ export const translations: Record<Language, Record<TranslationKeys, string>> = {
     navTraining: "Modo Entrenamiento",
     navExam: "Modo Examen",
     navLab: "Laboratorio",
-    labDescription: "Rutas de aprendizaje oficiales de Microsoft para el examen DP-600. Completa los módulos para dominar Microsoft Fabric.",
-    heroSubtitle: "Microsoft Fabric Analytics Engineer",
-    heroDescription: "Prepárate para la certificación Microsoft DP-600 con preguntas prácticas, modos de entrenamiento y examen, y seguimiento detallado de tu progreso.",
+    labDescription:
+      "Rutas, laboratorios y recursos oficiales de Microsoft para las certificaciones DP-600 y DP-700.",
+    heroSubtitle: "Microsoft Fabric Analytics & Data Engineering",
+    heroDescription:
+      "Prepárate para Microsoft DP-600 y DP-700 con bancos de preguntas separados, modos de entrenamiento y examen y seguimiento del progreso.",
     trainingMode: "Modo Entrenamiento",
     examMode: "Modo Examen",
     quizzesTaken: "Simulacros Realizados",
@@ -274,20 +360,23 @@ export const translations: Record<Language, Record<TranslationKeys, string>> = {
     trainingDesc: "Practica con retroalimentación inmediata y explicaciones detalladas",
     examDesc: "Modo Examen",
     examTimeDesc: "Simula el examen real con un tiempo límite de 60 minutos",
-    aboutExam: "Sobre el Examen DP-600",
+    aboutExam: "Sobre los Exámenes DP-600 y DP-700",
     examDuration: "Duración: 120 minutos",
     minScore: "Puntuación mínima: 700 puntos",
     availableQuestions: "preguntas disponibles",
     certTitle: "Sobre la Certificación",
-    certSummary: "La certificación DP-600 valida tus habilidades para implementar soluciones de análisis usando Microsoft Fabric, incluyendo Ingeniería de Datos, Modelado y Gobernanza.",
+    certSummary:
+      "DP-600 se centra en soluciones analíticas y modelos semánticos; DP-700 valida ingeniería de datos, ingesta, orquestación, supervisión y optimización en Microsoft Fabric.",
     guideIdentity: "Identidad",
     guideIdentityDesc: "Tu nombre en Microsoft debe ser idéntico al de tu documento de identidad.",
     guideAccount: "Cuenta",
-    guideAccountDesc: "Agenda siempre con una cuenta personal (@outlook/@hotmail) para mantener tus insignias.",
+    guideAccountDesc:
+      "Agenda siempre con una cuenta personal (@outlook/@hotmail) para mantener tus insignias.",
     guideCancellation: "Cancelación",
     guideCancellationDesc: "Reprograma con al menos 24h de anticipación para evitar cargos.",
     guideRetake: "Retomar",
-    guideRetakeDesc: "Si fallas, la primera espera es de 24h; a partir del segundo intento, 14 días.",
+    guideRetakeDesc:
+      "Si fallas, la primera espera es de 24h; a partir del segundo intento, 14 días.",
     officialLinks: "Enlaces Oficiales",
     officialLinksDesc: "Accede a la documentación, agendamiento y directrices de Microsoft.",
     examPage: "Página del Examen DP-600",
@@ -297,24 +386,30 @@ export const translations: Record<Language, Record<TranslationKeys, string>> = {
     signOut: "Salir",
     importantInfo: "Información Importante",
     audienceProfile: "Perfil del Candidato",
-    audienceProfileText: "Como candidato debes tener experiencia diseñando, creando y gestionando activos analíticos como modelos semánticos, warehouses y lakehouses. Las responsabilidades incluyen preparar datos, proteger activos analíticos y gestionar modelos semánticos. Se requiere dominio de SQL, KQL y DAX.",
+    audienceProfileText:
+      "Como candidato debes tener experiencia diseñando, creando y gestionando activos analíticos como modelos semánticos, warehouses y lakehouses. Las responsabilidades incluyen preparar datos, proteger activos analíticos y gestionar modelos semánticos. Se requiere dominio de SQL, KQL y DAX.",
     skillsTitle: "Habilidades Evaluadas",
     skillsSubtitle: "Distribución oficial de temas del examen DP-600 (actualizado abril 2026).",
     skillMaintain: "Mantener una solución de análisis de datos",
     skillMaintainPct: "25–30%",
-    skillMaintainDesc: "Implementar seguridad y gobernanza (controles de acceso por workspace, ítem, fila, columna, objeto y archivo; etiquetas de sensibilidad) y mantener el ciclo de vida (control de versiones, proyectos .pbip, pipelines, análisis de impacto, endpoint XMLA).",
+    skillMaintainDesc:
+      "Implementar seguridad y gobernanza (controles de acceso por workspace, ítem, fila, columna, objeto y archivo; etiquetas de sensibilidad) y mantener el ciclo de vida (control de versiones, proyectos .pbip, pipelines, análisis de impacto, endpoint XMLA).",
     skillPrepare: "Preparar datos",
     skillPreparePct: "45–50%",
-    skillPrepareDesc: "Obtener datos (conexiones, OneLake catalog, Real-Time hub), transformar (vistas, funciones, procedimientos, star schema, denormalización, joins, limpieza) y consultar con SQL, KQL y DAX en lakehouse, warehouse y KQL database.",
+    skillPrepareDesc:
+      "Obtener datos (conexiones, OneLake catalog, Real-Time hub), transformar (vistas, funciones, procedimientos, star schema, denormalización, joins, limpieza) y consultar con SQL, KQL y DAX en lakehouse, warehouse y KQL database.",
     skillSemantic: "Implementar y gestionar modelos semánticos",
     skillSemanticPct: "25–30%",
-    skillSemanticDesc: "Diseñar y construir modelos semánticos (storage modes, relaciones, jerarquías, medidas DAX, RLS/OLS) y optimizar el rendimiento (DirectQuery, importación, agregaciones, Performance Analyzer, DAX Studio, Tabular Editor).",
+    skillSemanticDesc:
+      "Diseñar y construir modelos semánticos (storage modes, relaciones, jerarquías, medidas DAX, RLS/OLS) y optimizar el rendimiento (DirectQuery, importación, agregaciones, Performance Analyzer, DAX Studio, Tabular Editor).",
     examFormat: "Formato del Examen",
-    examFormatDesc: "40–60 preguntas — opción múltiple, escenarios, drag-and-drop y estudios de caso interactivos.",
+    examFormatDesc:
+      "40–60 preguntas — opción múltiple, escenarios, drag-and-drop y estudios de caso interactivos.",
     passingScore: "Puntuación de Aprobación",
     passingScoreDesc: "700 de 1000 puntos. Resultado entregado inmediatamente.",
     examLanguages: "Idiomas Disponibles",
-    examLanguagesDesc: "Inglés, Español, Japonés, Coreano, Chino simplificado, Alemán, Francés y Portugués (Brasil).",
+    examLanguagesDesc:
+      "Inglés, Español, Japonés, Coreano, Chino simplificado, Alemán, Francés y Portugués (Brasil).",
     recommendedPlaylists: "Playlists Recomendadas",
     englishContent: "Contenido en Inglés",
     portugueseContent: "Contenido en Portugués",
@@ -350,9 +445,11 @@ export const translations: Record<Language, Record<TranslationKeys, string>> = {
     navTraining: "Mode Entraînement",
     navExam: "Mode Examen",
     navLab: "Laboratoire",
-    labDescription: "Parcours d'apprentissage officiels Microsoft pour l'examen DP-600. Complétez les modules pour maîtriser Microsoft Fabric.",
-    heroSubtitle: "Microsoft Fabric Analytics Engineer",
-    heroDescription: "Préparez-vous à la certification Microsoft DP-600 avec des questions pratiques, des modes d'entraînement et d'examen, et un suivi détaillé de vos progrès.",
+    labDescription:
+      "Parcours, laboratoires et ressources officiels Microsoft pour les certifications DP-600 et DP-700.",
+    heroSubtitle: "Microsoft Fabric Analytics & Data Engineering",
+    heroDescription:
+      "Préparez-vous aux certifications Microsoft DP-600 et DP-700 avec des banques de questions séparées, des modes entraînement et examen et le suivi des progrès.",
     trainingMode: "Mode Entraînement",
     examMode: "Mode Examen",
     quizzesTaken: "Simulateurs Réalisés",
@@ -365,22 +462,27 @@ export const translations: Record<Language, Record<TranslationKeys, string>> = {
     trainingDesc: "Pratiquez avec un retour immédiat et des explications détaillées",
     examDesc: "Mode Examen",
     examTimeDesc: "Simulez l'examen réel avec une limite de 60 minutes",
-    aboutExam: "À propos de l'Examen DP-600",
+    aboutExam: "À propos des Examens DP-600 et DP-700",
     examDuration: "Durée : 120 minutes",
     minScore: "Score minimum : 700 points",
     availableQuestions: "questions disponibles",
     certTitle: "À propos de la Certification",
-    certSummary: "La certification DP-600 valide vos compétences dans la mise en œuvre de solutions d'analyse utilisant Microsoft Fabric, incluant l'Ingénierie des Données, la Modélisation et la Gouvernance.",
+    certSummary:
+      "DP-600 cible les solutions analytiques et les modèles sémantiques ; DP-700 valide l’ingénierie des données, l’ingestion, l’orchestration, la supervision et l’optimisation dans Microsoft Fabric.",
     guideIdentity: "Identité",
-    guideIdentityDesc: "Votre nom Microsoft doit être identique à celui de votre document d'identité.",
+    guideIdentityDesc:
+      "Votre nom Microsoft doit être identique à celui de votre document d'identité.",
     guideAccount: "Compte",
-    guideAccountDesc: "Planifiez toujours avec un compte personnel (@outlook/@hotmail) pour conserver vos badges.",
+    guideAccountDesc:
+      "Planifiez toujours avec un compte personnel (@outlook/@hotmail) pour conserver vos badges.",
     guideCancellation: "Annulation",
     guideCancellationDesc: "Reportez au moins 24h à l'avance pour éviter les frais.",
     guideRetake: "Reprise",
-    guideRetakeDesc: "En cas d'échec, la première attente est de 24h ; à partir de la deuxième, 14 jours.",
+    guideRetakeDesc:
+      "En cas d'échec, la première attente est de 24h ; à partir de la deuxième, 14 jours.",
     officialLinks: "Liens Officiels",
-    officialLinksDesc: "Accédez à la documentation, à la planification et aux directives Microsoft.",
+    officialLinksDesc:
+      "Accédez à la documentation, à la planification et aux directives Microsoft.",
     examPage: "Page de l'Examen DP-600",
     scheduleVia: "Planifier via Pearson VUE",
     onlineExamGuide: "Guide d'Examen en Ligne",
@@ -388,24 +490,31 @@ export const translations: Record<Language, Record<TranslationKeys, string>> = {
     signOut: "Déconnexion",
     importantInfo: "Informations Importantes",
     audienceProfile: "Profil du Candidat",
-    audienceProfileText: "En tant que candidat, vous devez maîtriser la conception, la création et la gestion d'actifs analytiques tels que modèles sémantiques, warehouses et lakehouses. Les responsabilités incluent la préparation des données, la sécurisation des actifs et la gestion des modèles sémantiques. Maîtrise de SQL, KQL et DAX requise.",
+    audienceProfileText:
+      "En tant que candidat, vous devez maîtriser la conception, la création et la gestion d'actifs analytiques tels que modèles sémantiques, warehouses et lakehouses. Les responsabilités incluent la préparation des données, la sécurisation des actifs et la gestion des modèles sémantiques. Maîtrise de SQL, KQL et DAX requise.",
     skillsTitle: "Compétences Évaluées",
-    skillsSubtitle: "Répartition officielle des sujets de l'examen DP-600 (mise à jour avril 2026).",
+    skillsSubtitle:
+      "Répartition officielle des sujets de l'examen DP-600 (mise à jour avril 2026).",
     skillMaintain: "Maintenir une solution d'analyse de données",
     skillMaintainPct: "25–30%",
-    skillMaintainDesc: "Implémenter la sécurité et la gouvernance (contrôles d'accès au niveau workspace, item, ligne, colonne, objet et fichier; étiquettes de sensibilité) et maintenir le cycle de vie (contrôle de version, projets .pbip, pipelines, analyse d'impact, endpoint XMLA).",
+    skillMaintainDesc:
+      "Implémenter la sécurité et la gouvernance (contrôles d'accès au niveau workspace, item, ligne, colonne, objet et fichier; étiquettes de sensibilité) et maintenir le cycle de vie (contrôle de version, projets .pbip, pipelines, analyse d'impact, endpoint XMLA).",
     skillPrepare: "Préparer les données",
     skillPreparePct: "45–50%",
-    skillPrepareDesc: "Obtenir des données (connexions, OneLake catalog, Real-Time hub), transformer (vues, fonctions, procédures, star schema, dénormalisation, joins, nettoyage) et interroger avec SQL, KQL et DAX sur lakehouse, warehouse et KQL database.",
+    skillPrepareDesc:
+      "Obtenir des données (connexions, OneLake catalog, Real-Time hub), transformer (vues, fonctions, procédures, star schema, dénormalisation, joins, nettoyage) et interroger avec SQL, KQL et DAX sur lakehouse, warehouse et KQL database.",
     skillSemantic: "Implémenter et gérer les modèles sémantiques",
     skillSemanticPct: "25–30%",
-    skillSemanticDesc: "Concevoir et construire des modèles sémantiques (storage modes, relations, hiérarchies, mesures DAX, RLS/OLS) et optimiser les performances (DirectQuery, import, agrégations, Performance Analyzer, DAX Studio, Tabular Editor).",
+    skillSemanticDesc:
+      "Concevoir et construire des modèles sémantiques (storage modes, relations, hiérarchies, mesures DAX, RLS/OLS) et optimiser les performances (DirectQuery, import, agrégations, Performance Analyzer, DAX Studio, Tabular Editor).",
     examFormat: "Format de l'Examen",
-    examFormatDesc: "40–60 questions — choix multiples, scénarios, drag-and-drop et études de cas interactives.",
+    examFormatDesc:
+      "40–60 questions — choix multiples, scénarios, drag-and-drop et études de cas interactives.",
     passingScore: "Note de Réussite",
     passingScoreDesc: "700 sur 1000. Résultat délivré immédiatement.",
     examLanguages: "Langues Disponibles",
-    examLanguagesDesc: "Anglais, Espagnol, Japonais, Coréen, Chinois simplifié, Allemand, Français et Portugais (Brésil).",
+    examLanguagesDesc:
+      "Anglais, Espagnol, Japonais, Coréen, Chinois simplifié, Allemand, Français et Portugais (Brésil).",
     recommendedPlaylists: "Playlists Recommandées",
     englishContent: "Contenu en Anglais",
     portugueseContent: "Contenu en Portugais",

@@ -8,6 +8,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { FabricMark } from "@/components/FabricMark";
+import { quizUiCopy } from "@/lib/quiz-localization";
 
 interface HeaderProps {
   language: Language;
@@ -17,29 +19,37 @@ interface HeaderProps {
 }
 
 export function Header({ language, onLanguageChange, title, onBack }: HeaderProps) {
+  const ui = quizUiCopy[language];
+
   return (
-    <header className="h-14 flex items-center justify-between gap-2 px-3 sm:px-6 bg-header text-header-foreground border-b border-sidebar-border shrink-0">
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+    <header className="relative flex min-h-16 shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-3 sm:px-6">
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
         {onBack && (
-          <Button variant="ghost" size="sm" onClick={onBack} className="gap-1.5 text-header-foreground hover:bg-sidebar-accent px-2 sm:px-3">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={onBack}
+            className="shrink-0"
+            aria-label={ui.back}
+          >
             <ArrowLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">Sair</span>
           </Button>
         )}
-        <div className="w-8 h-8 rounded-md bg-gradient-to-br from-primary to-accent flex items-center justify-center font-bold text-sm text-primary-foreground shrink-0">
-          DP
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-white shadow-[0_7px_0_rgba(47,38,83,0.06)]">
+          <FabricMark className="h-7 w-7 rounded-md bg-white p-0.5" />
         </div>
-        <h1 className="text-base sm:text-lg font-semibold tracking-tight truncate">{title}</h1>
-        <span className="hidden md:inline text-xs px-2 py-0.5 rounded-full bg-primary/20 text-primary font-medium whitespace-nowrap">
-          Microsoft Fabric
-        </span>
+        <h1 className="font-display truncate text-base text-foreground sm:text-lg">{title}</h1>
       </div>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="gap-2 text-header-foreground hover:bg-sidebar-accent shrink-0 px-2 sm:px-3">
+          <Button
+            variant="outline"
+            size="icon"
+            className="shrink-0"
+            aria-label={`${ui.language}: ${languageLabels[language]}`}
+          >
             <Globe className="h-4 w-4" />
-            <span className="hidden sm:inline">{languageLabels[language]}</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
@@ -47,7 +57,7 @@ export function Header({ language, onLanguageChange, title, onBack }: HeaderProp
             <DropdownMenuItem
               key={lang}
               onClick={() => onLanguageChange(lang)}
-              className={language === lang ? "bg-accent text-accent-foreground" : ""}
+              className={language === lang ? "bg-secondary text-secondary-foreground" : ""}
             >
               {languageLabels[lang]}
             </DropdownMenuItem>

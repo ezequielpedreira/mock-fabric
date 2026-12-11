@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 const inputSchema = z.object({
+  category: z.enum(["compliment", "suggestion", "problem", "other"]),
   rating: z.number().int().min(1).max(5),
   comment: z.string().trim().max(2000).nullable().optional(),
   page: z.string().max(500).nullable().optional(),
@@ -20,7 +21,7 @@ function escapeHtml(s: string) {
 }
 
 export const notifyFeedback = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => inputSchema.parse(data))
+  .validator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data }) => {
     const lovableKey = process.env.LOVABLE_API_KEY;
     const resendKey = process.env.RESEND_API_KEY;
@@ -30,6 +31,12 @@ export const notifyFeedback = createServerFn({ method: "POST" })
     }
 
     const stars = "★".repeat(data.rating) + "☆".repeat(5 - data.rating);
+    const categoryLabels = {
+      compliment: "Elogio",
+      suggestion: "Sugestão",
+      problem: "Problema",
+      other: "Outro",
+    } as const;
     const comment = data.comment?.trim() || "(sem comentário)";
     const page = data.page || "(desconhecida)";
 
@@ -38,6 +45,7 @@ export const notifyFeedback = createServerFn({ method: "POST" })
         <h2 style="margin: 0 0 16px; color: #111;">Novo feedback recebido</h2>
         <p style="font-size: 24px; margin: 0 0 8px; color: #f59e0b; letter-spacing: 2px;">${stars}</p>
         <p style="margin: 0 0 16px; color: #555;"><strong>Nota:</strong> ${data.rating}/5</p>
+        <p style="margin: -8px 0 16px; color: #555;"><strong>Categoria:</strong> ${categoryLabels[data.category]}</p>
         <div style="background: #f5f5f5; padding: 16px; border-radius: 8px; margin-bottom: 16px;">
           <p style="margin: 0; white-space: pre-wrap;">${escapeHtml(comment)}</p>
         </div>
@@ -57,7 +65,7 @@ export const notifyFeedback = createServerFn({ method: "POST" })
         body: JSON.stringify({
           from: "Feedback <onboarding@resend.dev>",
           to: [NOTIFY_EMAIL],
-          subject: `Novo feedback (${data.rating}/5)`,
+          subject: `Novo feedback: ${categoryLabels[data.category]} (${data.rating}/5)`,
           html,
         }),
       });

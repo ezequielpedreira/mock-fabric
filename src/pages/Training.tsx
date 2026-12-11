@@ -1,11 +1,10 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { useQuiz } from "@/contexts/QuizContext";
 import { Header } from "@/components/quiz/Header";
 import { QuizSidebar } from "@/components/quiz/QuizSidebar";
 import { QuestionCard } from "@/components/quiz/QuestionCard";
-import { WeakTopicsCard } from "@/components/quiz/WeakTopicsCard";
-import { CategorySelector } from "@/components/quiz/CategorySelector";
+import { CASE_STUDY_FILTER, CategorySelector } from "@/components/quiz/CategorySelector";
 import { DiagnosticReport } from "@/components/quiz/DiagnosticReport";
 import { HorizontalNav } from "@/components/landing/HorizontalNav";
 
@@ -14,74 +13,157 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
 import type { AnswerRecord } from "@/contexts/QuizContext";
+import type { Question } from "@/data/questions";
+import { createQuizSession, isQuestionAnswerCorrect } from "@/lib/quiz-randomization";
+import { getCategoryLabel, quizUiCopy } from "@/lib/quiz-localization";
+import { toast } from "sonner";
+import { getQuestionCertification, type CertificationCode } from "@/data/certifications";
 
 type Phase = "select" | "quiz" | "diagnostic";
 
+function filterQuestions(
+  allQuestions: Question[],
+  certification: CertificationCode,
+  category: string | null,
+) {
+  const certificationQuestions = allQuestions.filter(
+    (question) => getQuestionCertification(question) === certification,
+  );
+  if (category === CASE_STUDY_FILTER) {
+    return certificationQuestions.filter((question) => Boolean(question.caseStudy));
+  }
+  return category
+    ? certificationQuestions.filter((question) => question.category === category)
+    : certificationQuestions;
+}
+
 const Training = () => {
-  const { language, setLanguage, allQuestions, questionsLoading, recordAnswer } = useQuiz();
+  const {
+    language,
+    setLanguage,
+    allQuestions,
+    questionsLoading,
+    startAttempt,
+    recordAnswer,
+    completeAttempt,
+    completeQuiz,
+  } = useQuiz();
   const navigate = useNavigate();
   const t = translations[language];
+  const ui = quizUiCopy[language];
 
   const [phase, setPhase] = useState<Phase>("select");
+  const [certificationFilter, setCertificationFilter] = useState<CertificationCode>("DP-600");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const [filteredQuestions, setFilteredQuestions] = useState<Question[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [isChecked, setIsChecked] = useState(false);
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
   const [localAnswers, setLocalAnswers] = useState<AnswerRecord[]>([]);
-
-  const filteredQuestions = useMemo(() => {
-    const base = categoryFilter
-      ? allQuestions.filter((q) => q.category === categoryFilter)
-      : allQuestions;
-    const shuffle = <T,>(arr: T[]): T[] => {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    };
-    return shuffle(base).map((q) => {
-      // Shuffle answer texts but keep the option keys in A, B, C, D order
-      const shuffledTexts = shuffle(q.options.map((o) => o.text));
-      const orderedKeys = q.options.map((o) => o.key);
-      const originalCorrectText = q.options.find((o) => o.key === q.correctAnswer)?.text;
-      const newOptions = orderedKeys.map((key, idx) => ({ key, text: shuffledTexts[idx] }));
-      const newCorrect =
-        newOptions.find((o) => o.text === originalCorrectText)?.key ?? q.correctAnswer;
-      return { ...q, options: newOptions, correctAnswer: newCorrect };
-    });
-  }, [allQuestions, categoryFilter]);
+  const [attemptId, setAttemptId] = useState<string | null>(null);
+  const [isStarting, setIsStarting] = useState(false);
+  const [isSavingAnswer, setIsSavingAnswer] = useState(false);
+  const [isFinalizing, setIsFinalizing] = useState(false);
+  const deepLinkHandled = useRef(false);
 
   const currentQuestion = filteredQuestions[currentIndex];
   const totalQuestions = filteredQuestions.length;
 
-  const handleSelectCategory = useCallback((category: string | null) => {
-    setCategoryFilter(category);
-    setCurrentIndex(0);
-    setSelectedOption(null);
-    setIsChecked(false);
-    setLocalAnswers([]);
-    setQuestionStartTime(Date.now());
-    setPhase("quiz");
-  }, []);
+  const handleSelectCategory = useCallback(
+    async (category: string | null, certification = certificationFilter) => {
+      if (isStarting) return;
+      const selectedQuestions = filterQuestions(allQuestions, certification, category);
+      const sessionQuestions = createQuizSession(selectedQuestions);
 
-  const checkAnswer = useCallback(() => {
-    if (!selectedOption || isChecked) return;
+      if (sessionQuestions.length === 0) {
+        toast.error("Não há questões disponíveis para esta categoria.");
+        return;
+      }
+
+      setIsStarting(true);
+      try {
+        const nextAttemptId = await startAttempt({
+          mode: "training",
+          category: `${certification}:${category ?? "all"}`,
+          totalQuestions: sessionQuestions.length,
+        });
+
+        setAttemptId(nextAttemptId);
+        setCertificationFilter(certification);
+        setCategoryFilter(category);
+        setFilteredQuestions(sessionQuestions);
+        setCurrentIndex(0);
+        setSelectedOption(null);
+        setIsChecked(false);
+        setLocalAnswers([]);
+        setQuestionStartTime(Date.now());
+        setPhase("quiz");
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Não foi possível iniciar o treino.");
+      } finally {
+        setIsStarting(false);
+      }
+    },
+    [allQuestions, certificationFilter, isStarting, startAttempt],
+  );
+
+  useEffect(() => {
+    if (questionsLoading || deepLinkHandled.current) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const requestedCertification = params.get("certification");
+    const requestedCategory = params.get("category");
+    const shouldStart = params.get("autostart") === "1";
+    const certification: CertificationCode =
+      requestedCertification === "DP-700" ? "DP-700" : "DP-600";
+
+    if (!requestedCertification && !requestedCategory) return;
+    deepLinkHandled.current = true;
+    setCertificationFilter(certification);
+    setCategoryFilter(requestedCategory);
+
+    if (shouldStart) {
+      void handleSelectCategory(requestedCategory, certification);
+    }
+  }, [handleSelectCategory, questionsLoading]);
+
+  const checkAnswer = useCallback(async () => {
+    if (!selectedOption || isChecked || isSavingAnswer || !attemptId) return;
     const timeSpent = Math.round((Date.now() - questionStartTime) / 1000);
-    const isCorrect = selectedOption === currentQuestion.correctAnswer;
-    const record: AnswerRecord = {
-      questionId: currentQuestion.id,
-      selectedAnswer: selectedOption,
-      isCorrect,
-      timeSpent,
-    };
+    const isCorrect = isQuestionAnswerCorrect(currentQuestion, selectedOption);
 
-    setLocalAnswers((prev) => [...prev.filter((a) => a.questionId !== currentQuestion.id), record]);
-    recordAnswer(currentQuestion.id, selectedOption, timeSpent);
-    setIsChecked(true);
-  }, [selectedOption, isChecked, questionStartTime, currentQuestion, recordAnswer]);
+    setIsSavingAnswer(true);
+    try {
+      const record = await recordAnswer({
+        attemptId,
+        mode: "training",
+        question: currentQuestion,
+        questionPosition: currentIndex,
+        selectedAnswer: selectedOption,
+        isCorrect,
+        timeSpent,
+      });
+      setLocalAnswers((previous) => [
+        ...previous.filter((answer) => answer.questionId !== currentQuestion.id),
+        record,
+      ]);
+      setIsChecked(true);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível salvar a resposta.");
+    } finally {
+      setIsSavingAnswer(false);
+    }
+  }, [
+    attemptId,
+    currentIndex,
+    currentQuestion,
+    isChecked,
+    isSavingAnswer,
+    questionStartTime,
+    recordAnswer,
+    selectedOption,
+  ]);
 
   const goToQuestion = useCallback(
     (index: number) => {
@@ -106,19 +188,56 @@ const Training = () => {
     if (currentIndex > 0) goToQuestion(currentIndex - 1);
   }, [currentIndex, goToQuestion]);
 
-  const resetQuiz = useCallback(() => {
-    setCurrentIndex(0);
-    setSelectedOption(null);
-    setIsChecked(false);
-    setLocalAnswers([]);
-    setQuestionStartTime(Date.now());
-  }, []);
+  const resetQuiz = useCallback(async () => {
+    const selectedQuestions = filterQuestions(allQuestions, certificationFilter, categoryFilter);
+    const sessionQuestions = createQuizSession(selectedQuestions);
+
+    try {
+      const nextAttemptId = await startAttempt({
+        mode: "training",
+        category: `${certificationFilter}:${categoryFilter ?? "all"}`,
+        totalQuestions: sessionQuestions.length,
+      });
+
+      setAttemptId(nextAttemptId);
+      setFilteredQuestions(sessionQuestions);
+      setCurrentIndex(0);
+      setSelectedOption(null);
+      setIsChecked(false);
+      setLocalAnswers([]);
+      setQuestionStartTime(Date.now());
+      setPhase("quiz");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível reiniciar o treino.");
+    }
+  }, [allQuestions, categoryFilter, certificationFilter, startAttempt]);
+
+  const finishTraining = useCallback(async () => {
+    if (!attemptId || isFinalizing) return;
+    setIsFinalizing(true);
+    try {
+      await completeAttempt(attemptId, localAnswers, totalQuestions);
+      completeQuiz(localAnswers, totalQuestions);
+      setPhase("diagnostic");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível concluir o treino.");
+    } finally {
+      setIsFinalizing(false);
+    }
+  }, [attemptId, completeAttempt, completeQuiz, isFinalizing, localAnswers, totalQuestions]);
 
   const backToCategories = useCallback(() => {
     setPhase("select");
     setCategoryFilter(null);
-    resetQuiz();
-  }, [resetQuiz]);
+    setAttemptId(null);
+    setFilteredQuestions([]);
+    setLocalAnswers([]);
+  }, []);
+
+  const changeCertification = useCallback((certification: CertificationCode) => {
+    setCertificationFilter(certification);
+    setCategoryFilter(null);
+  }, []);
 
   const stats = useMemo(() => {
     const answered = localAnswers.length;
@@ -135,36 +254,17 @@ const Training = () => {
       if (ans?.isCorrect) categoryStats[q.category].correct++;
     }
 
-    const weakTopics = Object.entries(categoryStats)
-      .map(([cat]) => {
-        const catAnswers = localAnswers.filter(
-          (a) => filteredQuestions.find((q) => q.id === a.questionId)?.category === cat,
-        );
-        const catCorrect = catAnswers.filter((a) => a.isCorrect).length;
-        const accuracy =
-          catAnswers.length > 0 ? Math.round((catCorrect / catAnswers.length) * 100) : -1;
-        return { category: cat, accuracy };
-      })
-      .filter((t) => t.accuracy >= 0 && t.accuracy < 70)
-      .sort((a, b) => a.accuracy - b.accuracy);
-
-    return { answered, correct, score, avgTime, categoryStats, weakTopics };
+    return { answered, correct, score, avgTime, categoryStats };
   }, [localAnswers, filteredQuestions]);
 
   const allAnswered = localAnswers.length === totalQuestions;
 
   if (questionsLoading) {
     return (
-      <div className="flex h-screen flex-col overflow-hidden">
-        <Header
-          language={language}
-          onLanguageChange={setLanguage}
-          title={t.appTitle}
-          onBack={() => navigate("/")}
-        />
-        <HorizontalNav language={language} />
+      <div className="app-shell fabric-ambient flex min-h-screen flex-col pb-20 lg:pb-0">
+        <HorizontalNav language={language} onLanguageChange={setLanguage} />
         <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
-          Carregando banco de questões...
+          {ui.loadingQuestions}
         </div>
       </div>
     );
@@ -172,35 +272,28 @@ const Training = () => {
 
   if (phase === "select") {
     return (
-      <div className="flex flex-col h-screen overflow-hidden">
-        <Header
+      <div className="app-shell fabric-ambient flex min-h-screen flex-col pb-20 lg:pb-0">
+        <HorizontalNav language={language} onLanguageChange={setLanguage} />
+        <CategorySelector
           language={language}
-          onLanguageChange={setLanguage}
-          title={t.appTitle}
-          onBack={() => navigate("/")}
+          certification={certificationFilter}
+          onCertificationChange={changeCertification}
+          onSelectCategory={handleSelectCategory}
         />
-        <HorizontalNav language={language} />
-        <CategorySelector language={language} onSelectCategory={handleSelectCategory} />
       </div>
     );
   }
 
   if (phase === "diagnostic") {
     return (
-      <div className="flex flex-col h-screen overflow-hidden">
-        <Header
-          language={language}
-          onLanguageChange={setLanguage}
-          title={t.appTitle}
-          onBack={() => navigate("/")}
-        />
-        <HorizontalNav language={language} />
+      <div className="app-shell fabric-ambient flex min-h-screen flex-col pb-20 lg:pb-0">
+        <HorizontalNav language={language} onLanguageChange={setLanguage} />
         <DiagnosticReport
           language={language}
           answers={localAnswers}
           questions={filteredQuestions}
           categoryFilter={categoryFilter}
-          onRestart={resetQuiz}
+          onRestart={() => void resetQuiz()}
           onBackToCategories={backToCategories}
         />
       </div>
@@ -217,23 +310,27 @@ const Training = () => {
       onGoToQuestion={(i) => {
         goToQuestion(i);
       }}
-      onReset={resetQuiz}
-      onFinish={allAnswered ? () => setPhase("diagnostic") : undefined}
+      onReset={() => void resetQuiz()}
+      onFinish={allAnswered ? () => void finishTraining() : undefined}
     />
   );
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden">
+    <div className="fabric-ambient flex h-screen flex-col overflow-hidden">
       <Header
         language={language}
         onLanguageChange={setLanguage}
-        title={categoryFilter ? `Treino — ${categoryFilter}` : "Modo Treino — DP-600"}
+        title={
+          categoryFilter
+            ? `${t.trainingMode} — ${certificationFilter} · ${getCategoryLabel(categoryFilter, language)}`
+            : `${t.trainingMode} — ${certificationFilter}`
+        }
         onBack={backToCategories}
       />
       <div className="flex flex-1 overflow-hidden">
         <div className="hidden lg:flex">{sidebar}</div>
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="lg:hidden flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-card">
+          <div className="flex items-center justify-between gap-2 border-b border-border bg-card px-3 py-2 lg:hidden">
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2">
@@ -249,10 +346,7 @@ const Training = () => {
               {stats.answered}/{totalQuestions} · {stats.score}%
             </span>
           </div>
-          <div className="flex-1 overflow-y-auto">
-            {stats.weakTopics.length > 0 && (
-              <WeakTopicsCard language={language} weakTopics={stats.weakTopics} />
-            )}
+          <div className="scrollbar-none flex-1 overflow-y-auto">
             <QuestionCard
               question={currentQuestion}
               language={language}
@@ -264,7 +358,8 @@ const Training = () => {
               onCheck={checkAnswer}
               onNext={next}
               onPrevious={previous}
-              onFinish={allAnswered ? () => setPhase("diagnostic") : undefined}
+              onFinish={allAnswered ? () => void finishTraining() : undefined}
+              isSaving={isSavingAnswer || isFinalizing}
             />
           </div>
         </div>
